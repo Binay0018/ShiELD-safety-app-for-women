@@ -9,6 +9,9 @@ export type Contact = {
   relation: string;
 };
 
+/** Real on-chain tx succeeded (Polygon Amoy). */
+export type BlockchainSyncState = 'stored_on_chain' | 'pending_sync';
+
 export type EvidenceEntry = {
   id: string;
   type: 'photo' | 'video' | 'audio' | 'sos';
@@ -16,9 +19,24 @@ export type EvidenceEntry = {
   note: string;
   timestamp: number;
   location?: { latitude: number; longitude: number };
+  /** Short SHA-based ID shown in UI (same family as cryptographic proof). */
+  proofId?: string;
+  /** Set when a real chain transaction confirms. */
   txHash?: string;
   blockNumber?: number;
   evidenceHash?: string;
+  /**
+   * Whether the hash was anchored on-chain or queued locally (e.g. low gas).
+   */
+  blockchainStatus?: BlockchainSyncState;
+  /**
+   * Always safe to show: real tx hash on success, or demo-style hash for pending/failed anchor.
+   */
+  displayTxHash?: string;
+  /**
+   * Which blockchain system was used: 'hardhat' | 'polygon' | 'local'
+   */
+  blockchainMode?: 'hardhat' | 'polygon' | 'local';
 };
 
 // ── Keys ──────────────────────────────────────────────────────────────────

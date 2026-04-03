@@ -1,7 +1,6 @@
-/**
- * Login Screen - Route: /Login
- * Shown when user is not authenticated
- */
-import LoginScreenComponent from '../screens/LoginScreen';
+import { Redirect } from 'expo-router';
 
-export default LoginScreenComponent;
+/** Login removed — send users to the main app. */
+export default function LoginRoute() {
+  return <Redirect href="/(tabs)" />;
+}

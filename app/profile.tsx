@@ -13,12 +13,9 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useAuth } from '../services/authContext';
 import { COLORS, SPACING, RADIUS, SHADOWS } from '../constants/theme';
 
 export default function ProfileScreen() {
-  const { user } = useAuth();
-
   return (
     <SafeAreaView style={styles.root}>
       <StatusBar barStyle="light-content" backgroundColor={COLORS.bg} />
@@ -36,36 +33,34 @@ export default function ProfileScreen() {
         {/* Profile Card */}
         <View style={[styles.profileCard, SHADOWS.lg]}>
           <View style={styles.avatarContainer}>
-            <Text style={styles.avatar}>
-              {user?.displayName?.charAt(0).toUpperCase() || '👤'}
-            </Text>
+            <Text style={styles.avatar}>🛡️</Text>
           </View>
 
-          <Text style={styles.displayName}>{user?.displayName || 'User'}</Text>
-          <Text style={styles.email}>{user?.email}</Text>
+          <Text style={styles.displayName}>SHEild</Text>
+          <Text style={styles.email}>No sign-in required — runs on this device</Text>
 
           <View style={styles.statusBadge}>
-            <Text style={styles.statusText}>✅ Account Active</Text>
+            <Text style={styles.statusText}>✅ Ready</Text>
           </View>
         </View>
 
-        {/* Account Details */}
+        {/* Device */}
         <View style={[styles.section, SHADOWS.sm]}>
-          <Text style={styles.sectionTitle}>Account Details</Text>
+          <Text style={styles.sectionTitle}>This device</Text>
 
           <View style={styles.detailItem}>
-            <Text style={styles.detailLabel}>Email Address</Text>
-            <Text style={styles.detailValue}>{user?.email}</Text>
+            <Text style={styles.detailLabel}>Mode</Text>
+            <Text style={styles.detailValue}>Local safety app</Text>
           </View>
 
           <View style={[styles.detailItem, styles.borderBottom]}>
-            <Text style={styles.detailLabel}>User ID</Text>
-            <Text style={styles.detailValue}>{user?.uid?.substring(0, 16)}...</Text>
+            <Text style={styles.detailLabel}>Data</Text>
+            <Text style={styles.detailValue}>Stored on phone</Text>
           </View>
 
           <View style={styles.detailItem}>
-            <Text style={styles.detailLabel}>Account Creation</Text>
-            <Text style={styles.detailValue}>Recent</Text>
+            <Text style={styles.detailLabel}>Emergency contacts</Text>
+            <Text style={styles.detailValue}>Saved in app</Text>
           </View>
         </View>
 

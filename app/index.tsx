@@ -9,7 +9,7 @@ import React from 'react';
  * 2. Shows Permission screen first, then navigates to Home
  */
 export default function IndexRoute() {
-  const { isPermissionScreenDone, isLoading } = useAuth() as any;
+  const { isPermissionScreenDone, isLoading } = useAuth();
 
   // Don't redirect until we know the completion status
   if (isLoading) return null;

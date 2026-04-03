@@ -1,60 +1,59 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+const PERMISSIONS_KEY = '@sheild_permissions_requested';
+
 /**
- * Authentication Context (Simplified)
- * Provides a mock 'Guest' user to satisfy the app's components 
- * while removing actual login/signup requirements.
+ * Minimal app bootstrap — no sign-in.
+ * Only tracks whether the permission onboarding screen was completed.
  */
-const AuthContext = createContext({});
+const AppBootstrapContext = createContext(undefined);
 
 export function AuthProvider({ children }) {
-  // Track if we've shown permissions screen
   const [isPermissionScreenDone, setIsPermissionScreenDone] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const checkState = async () => {
+    let mounted = true;
+    (async () => {
       try {
-        const done = await AsyncStorage.getItem('@sheild_permissions_requested');
-        if (done === 'true') {
+        const done = await AsyncStorage.getItem(PERMISSIONS_KEY);
+        if (mounted && done === 'true') {
           setIsPermissionScreenDone(true);
         }
       } catch (e) {
-        console.error('Error loading permission state:', e);
+        console.warn('Could not read permission flag:', e);
       } finally {
-        setIsLoading(false);
+        if (mounted) setIsLoading(false);
       }
+    })();
+    return () => {
+      mounted = false;
     };
-    checkState();
   }, []);
 
   const markPermissionScreenDone = async () => {
     try {
-      await AsyncStorage.setItem('@sheild_permissions_requested', 'true');
-      setIsPermissionScreenDone(true);
-    } catch (e) {
-      setIsPermissionScreenDone(true);
+      await AsyncStorage.setItem(PERMISSIONS_KEY, 'true');
+    } catch {
+      /* still allow navigation */
     }
+    setIsPermissionScreenDone(true);
   };
 
   const value = {
-    user: { uid: 'guest', displayName: 'Guest' },
     isLoading,
     isPermissionScreenDone,
-    signup: async () => ({ user: { uid: 'guest' }, error: null }),
-    login: async () => ({ user: { uid: 'guest' }, error: null }),
-    logout: async () => ({ success: true, error: null }),
     markPermissionScreenDone,
   };
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return <AppBootstrapContext.Provider value={value}>{children}</AppBootstrapContext.Provider>;
 }
 
 export function useAuth() {
-  const context = useContext(AuthContext);
-  if (context === undefined) {
-    throw new Error('useAuth must be used within an AuthProvider');
+  const ctx = useContext(AppBootstrapContext);
+  if (ctx === undefined) {
+    throw new Error('useAuth must be used within AuthProvider');
   }
-  return context;
+  return ctx;
 }

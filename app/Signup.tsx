@@ -1,7 +1,6 @@
-/**
- * Signup Screen - Route: /Signup
- * Shown when user wants to create a new account
- */
-import SignupScreenComponent from '../screens/SignupScreen';
+import { Redirect } from 'expo-router';
 
-export default SignupScreenComponent;
+/** Sign-up removed — send users to the main app. */
+export default function SignupRoute() {
+  return <Redirect href="/(tabs)" />;
+}

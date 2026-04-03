@@ -13,7 +13,9 @@ import { useFocusEffect } from 'expo-router';
 import SOSButton from '../components/SOSButton';
 import LocationBadge from '../components/LocationBadge';
 import GlassCard from '../components/GlassCard';
+import EmergencyCameraView from '../components/EmergencyCameraView';
 import { useMultiShakeDetection } from '../hooks/useMultiShakeDetection';
+import { useRiskMonitoring } from '../hooks/useRiskMonitoring';
 import { COLORS, RADIUS, SHADOWS, SPACING } from '../constants/theme';
 import { startTracking, stopTracking, type LocationData } from '../services/locationService';
 import { sosHandler } from '../services/sosHandler';
@@ -38,6 +40,55 @@ export default function HomeScreen() {
     notifications: false,
   });
   const [isCheckingPermissions, setIsCheckingPermissions] = useState(false);
+  const [displayRisk, setDisplayRisk] = useState<any>(null); // Local state for UI updates
+
+  // Camera ready callback
+  const handleCameraReady = useCallback((cameraRef: any) => {
+    console.log('[HomeScreen] Camera ref received, setting in sosHandler');
+    sosHandler.setCameraRef(cameraRef);
+  }, []);
+
+  // Risk Scoring Integration - ENABLED with fixes
+  const riskMonitoring = useRiskMonitoring({
+    enableAutoSOS: false, // Disable auto-SOS for now to avoid conflicts
+    updateIntervalMs: 10000,
+    incidentHistory: 'none',
+  });
+
+  // Access risk data directly from hook (not via .state)
+  const riskState = {
+    currentRisk: riskMonitoring?.currentRisk || null,
+    isMonitoring: riskMonitoring?.isMonitoring || false,
+    lastUpdate: riskMonitoring?.lastUpdate || 0,
+    hasTriggeredAutoSOS: riskMonitoring?.hasTriggeredAutoSOS || false,
+    previousLocation: null,
+  };
+
+  const startRiskMonitoring = riskMonitoring?.startMonitoring || (() => {});
+  const stopRiskMonitoring = riskMonitoring?.stopMonitoring || (() => {});
+
+  // Update display when risk state changes
+  useEffect(() => {
+    console.log('[HomeScreen] Risk state changed:', { isMonitoring: riskState?.isMonitoring, currentRisk: riskState?.currentRisk });
+    if (riskState?.currentRisk) {
+      setDisplayRisk(riskState.currentRisk);
+      console.log('[HomeScreen] ✅ Updated risk display:', riskState.currentRisk);
+    } else {
+      console.log('[HomeScreen] ⚠️ No current risk data yet');
+    }
+  }, [riskState?.currentRisk, riskState?.isMonitoring, riskState?.lastUpdate]);
+
+  // Start risk monitoring on mount
+  useEffect(() => {
+    console.log('[HomeScreen] 🚀 Enabling ML risk monitoring...');
+    console.log('[HomeScreen] startRiskMonitoring function available:', !!startRiskMonitoring);
+    startRiskMonitoring();
+    
+    return () => {
+      console.log('[HomeScreen] 🛑 Disabling ML risk monitoring...');
+      stopRiskMonitoring();
+    };
+  }, [startRiskMonitoring, stopRiskMonitoring]);
 
   useFocusEffect(
     useCallback(() => {
@@ -133,6 +184,9 @@ export default function HomeScreen() {
 
   return (
     <View style={styles.root}>
+      {/* Hidden camera for SOS video recording */}
+      <EmergencyCameraView onCameraReady={handleCameraReady} enabled={true} />
+      
       <StatusBar barStyle="light-content" backgroundColor={COLORS.bg} />
       <LinearGradient
         colors={[COLORS.gradientA, COLORS.bg]}
@@ -158,6 +212,30 @@ export default function HomeScreen() {
           <LocationBadge location={location} isTracking={isTracking} />
         </View>
 
+        {/* Risk Status Card - DISABLED (causing infinite loop) */}
+        {/* {currentRisk && (
+          <View style={styles.riskSection}>
+            <GlassCard style={styles.riskCard}>
+              <View style={styles.riskHeader}>
+                <Text style={styles.riskEmoji}>{
+                  currentRisk.level === 'HIGH' ? '🔴' :
+                  currentRisk.level === 'MEDIUM' ? '🟡' : '🟢'
+                }</Text>
+                <View style={styles.riskInfo}>
+                  <Text style={styles.riskLabel}>
+                    {currentRisk.level === 'HIGH' ? 'HIGH RISK' :
+                     currentRisk.level === 'MEDIUM' ? 'CAUTION' : 'SAFE'}
+                  </Text>
+                  <Text style={styles.riskScore}>Score: {currentRisk.score}/100</Text>
+                </View>
+              </View>
+              <Text style={styles.riskRecommendation} numberOfLines={2}>
+                {currentRisk.recommendation}
+              </Text>
+            </GlassCard>
+          </View>
+        )} */}
+
         {/* SOS Button Section (Made rock-solid) */}
         <View style={styles.sosSection}>
           <SOSButton
@@ -170,7 +248,7 @@ export default function HomeScreen() {
           </Text>
         </View>
 
-        {/* Status card showing Shake Tracker */}
+        {/* Status card showing Shake Tracker and Risk Score */}
         <View style={styles.statusSection}>
           <GlassCard style={styles.statusCard}>
             <Text style={styles.statusCardTitle}>📡 Live Monitoring</Text>
@@ -189,6 +267,49 @@ export default function HomeScreen() {
                 {isTracking ? 'GPS Tracking Active' : 'Tracking Inactive'}
               </Text>
             </View>
+
+            {/* ML Risk Score - Detailed Format */}
+            {displayRisk ? (
+              <View style={{marginBottom: SPACING.md}}>
+                <Text style={{color: COLORS.textMuted, fontSize: 11, marginBottom: 6}}>📊 DEBUG: Risk data =  {displayRisk?.level} ({displayRisk?.score})</Text>
+              <View style={[styles.riskDetailCard, { borderColor: getRiskBorderColor(displayRisk.level) }]}>
+                {/* Risk Level */}
+                <View style={styles.riskLevelRow}>
+                  <Text style={styles.riskLevelLabel}>🎯 RISK LEVEL:</Text>
+                  <Text style={[styles.riskLevelValue, { color: getRiskColor(displayRisk.level) }]}>
+                    {displayRisk.level}
+                  </Text>
+                  <Text style={styles.riskScore}>({Math.round(displayRisk.score)}/100)</Text>
+                </View>
+
+                {/* Factors */}
+                {displayRisk.factors && displayRisk.factors.length > 0 && (
+                  <View style={styles.riskFactorsContainer}>
+                    <Text style={styles.riskFactorsLabel}>📋 FACTORS:</Text>
+                    {displayRisk.factors.map((factor: string, idx: number) => (
+                      <Text key={idx} style={styles.riskFactorItem}>
+                        • {factor}
+                      </Text>
+                    ))}
+                  </View>
+                )}
+
+                {/* Recommendation */}
+                {displayRisk.recommendation && (
+                  <View style={styles.riskRecommendationContainer}>
+                    <Text style={styles.riskRecommendationLabel}>💡 RECOMMENDATION:</Text>
+                    <Text style={styles.riskRecommendationText}>
+                      {displayRisk.recommendation}
+                    </Text>
+                  </View>
+                )}
+              </View>
+            </View>
+            ) : (
+              <View style={{marginBottom: SPACING.md}}>
+                <Text style={{color: COLORS.textMuted, fontSize: 11}}>⏳ Risk monitoring not started yet... (displayRisk={displayRisk ? 'YES' : 'NO'}, isMonitoring={riskState?.isMonitoring ? 'YES' : 'NO'})</Text>
+              </View>
+            )}
           </GlassCard>
         </View>
 
@@ -216,6 +337,38 @@ export default function HomeScreen() {
   );
 }
 
+/**
+ * Get color for risk level
+ */
+function getRiskColor(level: string): string {
+  switch (level.toUpperCase()) {
+    case 'LOW':
+      return '#10b981'; // green
+    case 'MEDIUM':
+      return '#f59e0b'; // amber
+    case 'HIGH':
+      return '#ef4444'; // red
+    default:
+      return '#6b7280'; // gray
+  }
+}
+
+/**
+ * Get border color for risk card
+ */
+function getRiskBorderColor(level: string): string {
+  switch (level.toUpperCase()) {
+    case 'LOW':
+      return '#10b98144';
+    case 'MEDIUM':
+      return '#f59e0b44';
+    case 'HIGH':
+      return '#ef444444';
+    default:
+      return '#6b728044';
+  }
+}
+
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: COLORS.bg },
   scroll: { paddingTop: 60, paddingBottom: 40 },
@@ -240,6 +393,14 @@ const styles = StyleSheet.create({
   },
   shieldIcon: { fontSize: 24 },
   locationRow: { alignItems: 'center', marginBottom: SPACING.lg },
+  riskSection: { paddingHorizontal: SPACING.lg, marginBottom: SPACING.lg },
+  riskCard: { padding: SPACING.md },
+  riskHeader: { flexDirection: 'row', alignItems: 'center', gap: SPACING.md, marginBottom: SPACING.sm },
+  riskEmoji: { fontSize: 32 },
+  riskInfo: { flex: 1 },
+  riskLabel: { color: COLORS.textPrimary, fontWeight: '700', fontSize: 14 },
+  riskScore: { color: COLORS.textMuted, fontSize: 12, marginTop: 2 },
+  riskRecommendation: { color: COLORS.textSecondary, fontSize: 12, lineHeight: 16 },
   sosSection: { alignItems: 'center', marginVertical: SPACING.xl, minHeight: 160 },
   sosButtonHint: { color: COLORS.textSecondary, fontWeight: '600', fontSize: 14, marginTop: 12 },
   statusSection: { paddingHorizontal: SPACING.lg, marginBottom: SPACING.lg },
@@ -269,4 +430,63 @@ const styles = StyleSheet.create({
   quickIcon: { fontSize: 28, marginBottom: 6 },
   quickLabel: { fontSize: 14, fontWeight: '700', marginBottom: 2 },
   quickDesc: { color: COLORS.textMuted, fontSize: 11 },
+  riskDetailCard: {
+    marginTop: SPACING.md,
+    borderRadius: RADIUS.md,
+    backgroundColor: 'rgba(255,255,255,0.05)',
+    borderWidth: 1,
+    padding: SPACING.lg,
+    gap: SPACING.md,
+  },
+  riskLevelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.sm,
+  },
+  riskLevelLabel: {
+    color: COLORS.textPrimary,
+    fontWeight: '700',
+    fontSize: 13,
+  },
+  riskLevelValue: {
+    fontWeight: '800',
+    fontSize: 16,
+  },
+  riskScore: {
+    color: COLORS.textMuted,
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  riskFactorsContainer: {
+    marginTop: SPACING.sm,
+  },
+  riskFactorsLabel: {
+    color: COLORS.textPrimary,
+    fontWeight: '700',
+    fontSize: 13,
+    marginBottom: 6,
+  },
+  riskFactorItem: {
+    color: COLORS.textMuted,
+    fontSize: 12,
+    lineHeight: 18,
+    marginBottom: 4,
+  },
+  riskRecommendationContainer: {
+    marginTop: SPACING.sm,
+    paddingTop: SPACING.md,
+    borderTopWidth: 1,
+    borderTopColor: COLORS.glassBorder,
+  },
+  riskRecommendationLabel: {
+    color: COLORS.textPrimary,
+    fontWeight: '700',
+    fontSize: 13,
+    marginBottom: 6,
+  },
+  riskRecommendationText: {
+    color: COLORS.textMuted,
+    fontSize: 12,
+    lineHeight: 18,
+  },
 });

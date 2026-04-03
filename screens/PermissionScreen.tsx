@@ -31,7 +31,7 @@ export default function PermissionScreen() {
   const [isLoading, setIsLoading] = useState(true);
   const [isRequesting, setIsRequesting] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
-  const { user, markPermissionScreenDone } = useAuth() as any;
+  const { markPermissionScreenDone } = useAuth();
 
   const descriptions: Record<string, any> = permissionsModule.getPermissionDescriptions();
 
@@ -206,7 +206,7 @@ export default function PermissionScreen() {
         </View>
 
         <View style={styles.header}>
-          <Text style={styles.welcomeText}>Welcome, {user?.displayName || 'User'}! 👋</Text>
+          <Text style={styles.welcomeText}>Welcome to SHEild 👋</Text>
           <Text style={styles.title}>Enable Permissions</Text>
           <Text style={styles.subtitle}>
             SHEild needs these permissions to record evidence and alert your emergency contacts.

@@ -1,0 +1,24 @@
+{
+  "name": "shield-backend",
+  "version": "1.0.0",
+  "description": "ShiELD Women Safety App - Secure SMS Backend",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "twilio",
+    "sms",
+    "safety",
+    "backend"
+  ],
+  "author": "ShiELD Team",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.0.3",
+    "twilio": "^3.85.0"
+  }
+}

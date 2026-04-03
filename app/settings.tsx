@@ -1,6 +1,6 @@
 /**
  * Settings Screen - Route: /settings
- * User settings and app configuration
+ * App configuration (no account / sign-in)
  */
 import React from 'react';
 import {
@@ -9,36 +9,13 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  Alert,
   StatusBar,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useAuth } from '../services/authContext';
 import { COLORS, SPACING, RADIUS, SHADOWS } from '../constants/theme';
 
 export default function SettingsScreen() {
-  const { logout, user } = useAuth();
-
-  const handleLogout = () => {
-    Alert.alert(
-      '👋 Logout',
-      'Are you sure you want to logout?',
-      [
-        { text: 'Cancel', onPress: () => {} },
-        {
-          text: 'Logout',
-          onPress: async () => {
-            const result = await logout();
-            if (result.success) {
-              Alert.alert('✅ Logged Out', 'You have been successfully logged out');
-            }
-          },
-        },
-      ]
-    );
-  };
-
   return (
     <SafeAreaView style={styles.root}>
       <StatusBar barStyle="light-content" backgroundColor={COLORS.bg} />
@@ -50,25 +27,16 @@ export default function SettingsScreen() {
       />
 
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        {/* Header */}
         <Text style={styles.title}>⚙️ Settings</Text>
 
-        {/* Account Section */}
         <View style={[styles.section, SHADOWS.sm]}>
           <Text style={styles.sectionTitle}>Account</Text>
-
-          <View style={styles.settingItem}>
-            <Text style={styles.settingLabel}>Email</Text>
-            <Text style={styles.settingValue}>{user?.email}</Text>
-          </View>
-
-          <View style={[styles.settingItem, styles.borderBottom]}>
-            <Text style={styles.settingLabel}>Display Name</Text>
-            <Text style={styles.settingValue}>{user?.displayName || 'Not set'}</Text>
-          </View>
+          <Text style={styles.infoLine}>
+            SHEild works on your device without sign-in. Your contacts and evidence stay on the phone
+            unless you use cloud features.
+          </Text>
         </View>
 
-        {/* App Info Section */}
         <View style={[styles.section, SHADOWS.sm]}>
           <Text style={styles.sectionTitle}>App Information</Text>
 
@@ -85,7 +53,6 @@ export default function SettingsScreen() {
           </View>
         </View>
 
-        {/* Notification Settings */}
         <View style={[styles.section, SHADOWS.sm]}>
           <Text style={styles.sectionTitle}>Notifications</Text>
 
@@ -99,11 +66,6 @@ export default function SettingsScreen() {
             <Text style={styles.badge}>Enabled</Text>
           </View>
         </View>
-
-        {/* Logout Button */}
-        <TouchableOpacity style={[styles.logoutButton, SHADOWS.md]} onPress={handleLogout}>
-          <Text style={styles.logoutButtonText}>Logout</Text>
-        </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>
   );
@@ -141,6 +103,13 @@ const styles = StyleSheet.create({
     paddingTop: SPACING.md,
     paddingBottom: SPACING.sm,
   },
+  infoLine: {
+    fontSize: 14,
+    color: COLORS.textSecondary,
+    lineHeight: 20,
+    paddingHorizontal: SPACING.md,
+    paddingBottom: SPACING.md,
+  },
   settingItem: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -170,17 +139,5 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: COLORS.primary,
     fontWeight: '500',
-  },
-  logoutButton: {
-    backgroundColor: COLORS.warning,
-    borderRadius: RADIUS.md,
-    paddingVertical: SPACING.md,
-    alignItems: 'center',
-    marginTop: SPACING.xl,
-  },
-  logoutButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '600',
   },
 });

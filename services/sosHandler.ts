@@ -4,7 +4,11 @@ import { permissionsHandler, PermissionStatus } from './permissionsHandler';
 import { mediaRecordingService } from './mediaRecordingService';
 import { emergencyNotificationService } from './emergencyNotificationService';
 import { uploadToCloudinary } from './mediaService';
-import { generateEvidenceHash } from './blockchainService';
+import {
+  anchorEvidenceOnChain,
+  generateDemoTxHashFromEvidenceHash,
+  generateEvidenceHash,
+} from './blockchainService';
 import { addEvidenceEntry } from './storageService';
 import { shortenUrl } from './smsService';
 
@@ -26,6 +30,32 @@ export interface SOSResponse {
 const EMERGENCY_RECORDING_DURATION_MS = 15000; // 15 seconds
 const SOS_COOLDOWN_MS = 5000; // 5 second cooldown between SOS triggers
 
+/** Best-effort chain anchor — never throws. */
+async function safeAnchorOnChain(
+  evidenceHash: string,
+  proofId: string
+): Promise<{
+  displayTxHash: string;
+  txHash?: string;
+  blockchainStatus: 'stored_on_chain' | 'pending_sync';
+}> {
+  try {
+    const anchor = await anchorEvidenceOnChain(evidenceHash, proofId);
+    return {
+      displayTxHash: anchor.displayTxHash,
+      txHash: anchor.txHash,
+      blockchainStatus:
+        anchor.status === 'stored_on_chain' ? 'stored_on_chain' : 'pending_sync',
+    };
+  } catch (e) {
+    console.warn('[sosHandler] Anchor failed safely:', e);
+    return {
+      displayTxHash: generateDemoTxHashFromEvidenceHash(evidenceHash),
+      blockchainStatus: 'pending_sync',
+    };
+  }
+}
+
 /**
  * SOS Trigger Handler - Coordinates emergency response
  * PRIVACY FIRST: Only accesses microphone/camera AFTER user triggers SOS
@@ -35,8 +65,18 @@ export const sosHandler = {
   isSOSActive: false,
   lastSOSTime: 0,
   recordingUri: null as string | null,
+  videoUri: null as string | null,
   currentLocation: null as { latitude: number; longitude: number } | null,
   recordingTimeoutId: null as any,
+  cameraRef: null as any, // CameraView ref for video recording
+
+  /**
+   * Set camera ref for video recording (call from EmergencyCameraView)
+   */
+  setCameraRef(ref: any): void {
+    this.cameraRef = ref;
+    console.log('[sosHandler] Camera ref set for video recording');
+  },
 
   /**
    * Check if SOS is on cooldown (prevents rapid multiple triggers)
@@ -64,9 +104,19 @@ export const sosHandler = {
       try {
         console.log('⏰ Recording time reached (15 seconds), auto-stopping...');
         
-        // Step 1: Stop recording
+        // Step 1: Stop audio and video recording
         const audioUri = await mediaRecordingService.stopAudioRecording();
         this.recordingUri = audioUri;
+
+        let videoUri: string | null = null;
+        if (this.cameraRef) {
+          videoUri = await mediaRecordingService.stopVideoRecording();
+          this.videoUri = videoUri;
+          if (videoUri) {
+            console.log('✅ Video recording stopped');
+          }
+        }
+
         console.log('✅ Recording stopped automatically');
 
         // Step 2: Upload to Cloudinary (if recording successful)
@@ -86,11 +136,15 @@ export const sosHandler = {
           }
         }
 
-        // Step 3: Generate cryptographic proof (lightweight - no blockchain needed)
+        // Step 3: Cryptographic proof + optional blockchain anchor
         let proofId = '';
         let evidenceHash = '';
+        let displayTxHash: string | undefined;
+        let chainTxHash: string | undefined;
+        let blockchainStatus: 'stored_on_chain' | 'pending_sync' | undefined;
+
         if (audioUri || this.currentLocation) {
-          console.log('🔐 Generating evidence proof...');
+          console.log('[sosHandler] Step 3: Generating evidence proof...');
           try {
             const proof = await generateEvidenceHash(
               this.currentLocation?.latitude ?? null,
@@ -98,70 +152,85 @@ export const sosHandler = {
               Date.now(),
               cloudinaryUrl
             );
-            
+
             proofId = proof.proofId;
             evidenceHash = proof.hash;
-            console.log(`✅ Proof generated: ${proofId}`);
+            console.log('[sosHandler] Proof ID:', proofId);
+
+            if (evidenceHash) {
+              console.log('[sosHandler] Step 3b: Blockchain anchor (non-fatal if it fails)...');
+              const anchored = await safeAnchorOnChain(evidenceHash, proofId);
+              displayTxHash = anchored.displayTxHash;
+              chainTxHash = anchored.txHash;
+              blockchainStatus = anchored.blockchainStatus;
+            }
           } catch (proofError) {
-            console.error('❌ Proof generation error:', proofError);
-            // Continue even if proof generation fails
+            console.error('[sosHandler] Proof/chain step error (continuing):', proofError);
           }
         }
 
         // Step 4: Save evidence entry to local storage
         if (audioUri) {
-          console.log('💾 Saving evidence entry...');
+          console.log('[sosHandler] Step 4: Saving evidence entry...');
           try {
             await addEvidenceEntry({
               type: 'audio',
-              uri: cloudinaryUrl || audioUri, // Use Cloudinary URL if available, fallback to local URI
+              uri: cloudinaryUrl || audioUri,
               note: 'Emergency SOS Recording',
               timestamp: Date.now(),
               location: this.currentLocation || undefined,
               evidenceHash: evidenceHash || undefined,
+              proofId: proofId || undefined,
+              txHash: chainTxHash,
+              blockchainStatus,
+              displayTxHash,
             });
-            console.log('✅ Evidence entry saved with Proof ID:', proofId);
+            console.log('[sosHandler] Evidence saved. Proof:', proofId);
           } catch (storageError) {
-            console.error('❌ Error saving evidence:', storageError);
+            console.error('[sosHandler] Error saving evidence:', storageError);
           }
         }
 
         // Step 5: Send emergency notifications to top 5 contacts
         if (this.currentLocation || audioUri) {
-          console.log('📢 Sending emergency alerts to contacts...');
-          
-          // Shorten Cloudinary URL for SMS (so message fits in 160 chars for single SMS)
+          console.log('[sosHandler] Step 5: Sending emergency alerts...');
           let shortenedMediaUrl: string | null = null;
           if (cloudinaryUrl) {
             try {
               shortenedMediaUrl = await shortenUrl(cloudinaryUrl);
-              console.log('✅ Media URL shortened for SMS');
             } catch (shortenError) {
-              console.warn('⚠️ URL shortening failed, using full URL:', shortenError);
+              console.warn('[sosHandler] URL shorten failed:', shortenError);
               shortenedMediaUrl = cloudinaryUrl;
             }
           }
-          
-          const result = await emergencyNotificationService.notifyEmergencyContacts(
-            this.currentLocation,
-            !!audioUri,
-            false, // no video for now
-            shortenedMediaUrl // Include shortened Cloudinary recording URL in SMS
-          );
-          
-          console.log(`✅ Notifications sent: ${result.sent} successful, ${result.failed} failed`);
+
+          try {
+            const result = await emergencyNotificationService.notifyEmergencyContacts(
+              this.currentLocation,
+              !!audioUri,
+              false,
+              shortenedMediaUrl
+            );
+            console.log(
+              `[sosHandler] Notifications: ${result.sent} ok, ${result.failed} failed`
+            );
+          } catch (notifyErr) {
+            console.warn('[sosHandler] notifyEmergencyContacts error (ignored):', notifyErr);
+          }
         }
 
-        // Step 6: Show summary
-        console.log('📊 SOS Flow Complete:', {
+        console.log('[sosHandler] SOS auto-stop flow complete:', {
           audioRecorded: !!audioUri,
-          cloudinaryUrl,
           proofId,
           location: this.currentLocation,
         });
-        
       } catch (error) {
-        console.error('❌ Error in auto-stop recording:', error);
+        console.error('[sosHandler] Error in auto-stop recording:', error);
+        try {
+          await mediaRecordingService.stopAudioRecording();
+        } catch {
+          /* ignore */
+        }
       }
     }, EMERGENCY_RECORDING_DURATION_MS);
   },
@@ -264,6 +333,19 @@ export const sosHandler = {
       console.log('🎙️ Starting emergency audio recording (15 seconds)...');
       this.recordingUri = await mediaRecordingService.startAudioRecording();
 
+      // Step 3b: Start video recording if camera ref is available
+      console.log('📹 Attempting to start video recording...');
+      if (this.cameraRef) {
+        const videoStarted = await mediaRecordingService.startVideoRecording(this.cameraRef);
+        if (videoStarted) {
+          console.log('✅ Video recording started');
+        } else {
+          console.warn('⚠️ Video recording not available - audio-only mode');
+        }
+      } else {
+        console.warn('⚠️ Camera ref not available - audio-only mode');
+      }
+
       // Step 4: Capture location if permission granted (silent, no alerts)
       let location = null;
       if (permissions.location) {
@@ -326,11 +408,24 @@ export const sosHandler = {
       }
 
       console.log('⏹️ Stopping emergency recording...');
+      
+      // Stop audio recording
       const audioUri = await mediaRecordingService.stopAudioRecording();
 
-      if (audioUri) {
+      // Stop video recording
+      let videoUri: string | null = null;
+      if (this.cameraRef) {
+        videoUri = await mediaRecordingService.stopVideoRecording();
+        if (videoUri) {
+          console.log('✅ Video recording stopped');
+        }
+      }
+
+      if (audioUri || videoUri) {
         this.recordingUri = audioUri;
+        this.videoUri = videoUri;
         console.log('✅ Emergency recording stopped');
+        console.log('[sosHandler] Media URIs:', { audioUri, videoUri });
 
         // Step 1: Upload to Cloudinary
         let cloudinaryUrl: string | null = null;
@@ -344,10 +439,14 @@ export const sosHandler = {
           console.error('❌ Cloudinary upload error:', uploadError);
         }
 
-        // Step 2: Generate cryptographic proof
+        // Step 2: Proof + blockchain
         let proofId = '';
         let evidenceHash = '';
-        console.log('🔐 Generating evidence proof...');
+        let displayTxHash: string | undefined;
+        let chainTxHash: string | undefined;
+        let blockchainStatus: 'stored_on_chain' | 'pending_sync' | undefined;
+
+        console.log('[sosHandler] Manual stop: generating proof...');
         try {
           const proof = await generateEvidenceHash(
             this.currentLocation?.latitude ?? null,
@@ -355,16 +454,20 @@ export const sosHandler = {
             Date.now(),
             cloudinaryUrl
           );
-          
+
           proofId = proof.proofId;
           evidenceHash = proof.hash;
-          console.log(`✅ Proof generated: ${proofId}`);
+          if (evidenceHash) {
+            const anchored = await safeAnchorOnChain(evidenceHash, proofId);
+            displayTxHash = anchored.displayTxHash;
+            chainTxHash = anchored.txHash;
+            blockchainStatus = anchored.blockchainStatus;
+          }
         } catch (proofError) {
-          console.error('❌ Proof generation error:', proofError);
+          console.error('[sosHandler] Proof/chain error:', proofError);
         }
 
-        // Step 3: Save evidence entry
-        console.log('💾 Saving evidence entry...');
+        console.log('[sosHandler] Saving evidence entry...');
         try {
           await addEvidenceEntry({
             type: 'audio',
@@ -373,26 +476,36 @@ export const sosHandler = {
             timestamp: Date.now(),
             location: this.currentLocation || undefined,
             evidenceHash: evidenceHash || undefined,
+            proofId: proofId || undefined,
+            txHash: chainTxHash,
+            blockchainStatus,
+            displayTxHash,
           });
-          console.log('✅ Evidence entry saved with Proof ID:', proofId);
         } catch (storageError) {
-          console.error('❌ Error saving evidence:', storageError);
+          console.error('[sosHandler] Error saving evidence:', storageError);
         }
 
-        // Step 4: Notify contacts with final recording
-        const result = await emergencyNotificationService.notifyEmergencyContacts(
-          this.currentLocation,
-          true, // has audio
-          false // no video
-        );
-        
-        console.log(`✅ Final notifications sent: ${result.sent} successful`);
-        
+        try {
+          const result = await emergencyNotificationService.notifyEmergencyContacts(
+            this.currentLocation,
+            true,
+            false
+          );
+          console.log(`[sosHandler] Final notifications: ${result.sent} ok`);
+        } catch (notifyErr) {
+          console.warn('[sosHandler] notifyEmergencyContacts error:', notifyErr);
+        }
+
+        const chainLine =
+          blockchainStatus === 'stored_on_chain'
+            ? '\n⛓️ Stored on blockchain'
+            : '\n⏳ Pending blockchain sync (proof saved locally)';
+
         Alert.alert(
           'Recording Stopped',
-          cloudinaryUrl 
-            ? `Emergency alert sent with recorded evidence (uploaded to cloud)\n\nProof ID: ${proofId}`
-            : 'Emergency alert sent to your contacts with recorded evidence'
+          cloudinaryUrl
+            ? `Emergency alert sent with recorded evidence (uploaded to cloud)\n\nProof ID: ${proofId}${chainLine}`
+            : `Emergency alert sent to your contacts.\n\nProof ID: ${proofId}${chainLine}`
         );
         return audioUri;
       } else {

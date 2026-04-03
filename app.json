@@ -41,6 +41,11 @@
       "favicon": "./assets/favicon.png",
       "bundler": "metro"
     },
+    "extra": {
+      "TWILIO_ACCOUNT_SID": "$EXPO_PUBLIC_TWILIO_ACCOUNT_SID",
+      "TWILIO_AUTH_TOKEN": "$EXPO_PUBLIC_TWILIO_AUTH_TOKEN",
+      "TWILIO_PHONE_NUMBER": "$EXPO_PUBLIC_TWILIO_PHONE_NUMBER"
+    },
     "plugins": [
       "expo-router",
       [

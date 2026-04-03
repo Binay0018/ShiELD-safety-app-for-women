@@ -1,7 +1,6 @@
 import { Audio } from 'expo-av';
 import * as FileSystem from 'expo-file-system';
-import { Alert } from 'react-native';
-import * as Camera from 'expo-camera';
+import type { CameraRecordingOptions } from 'expo-camera';
 
 /**
  * Recording status
@@ -13,21 +12,17 @@ export interface RecordingStatus {
   duration: number;
   error?: string;
 }
-
-/**
- * Media recording service - handles audio and video recording for emergency events
- * PRIVACY FIRST: Only records AFTER user explicitly triggers SOS
- */
 export const mediaRecordingService = {
-  // State
-  audioRecording: null as any,
-  videoRecording: null as any,
+  audioRecording: null as Audio.Recording | null,
+  /** Promise from CameraView.recordAsync — resolves when recording finishes. */
+  videoRecordingPromise: null as Promise<{ uri: string } | undefined> | null,
+  /** Ref to CameraView instance (must expose recordAsync + stopRecording). */
+  videoCameraRef: null as {
+    recordAsync: (o?: CameraRecordingOptions) => Promise<{ uri: string } | undefined>;
+    stopRecording: () => void;
+  } | null,
   recordingStartTime: 0,
-  cameraRef: null as any,
 
-  /**
-   * Initialize audio mode for emergency recording
-   */
   async initializeAudioMode(): Promise<void> {
     try {
       await Audio.setAudioModeAsync({
@@ -35,9 +30,9 @@ export const mediaRecordingService = {
         playsInSilentModeIOS: true,
         shouldDuckAndroid: true,
       });
-      console.log('🔊 Audio mode initialized for recording');
+      console.log('[mediaRecording] Audio mode initialized for recording');
     } catch (error) {
-      console.error('❌ Failed to initialize audio mode:', error);
+      console.error('[mediaRecording] Failed to initialize audio mode:', error);
       throw new Error('Failed to initialize audio recording');
     }
   },
@@ -47,41 +42,32 @@ export const mediaRecordingService = {
    */
   async startAudioRecording(): Promise<string | null> {
     try {
-      console.log('🎙️ Starting audio recording...');
+      console.log('[mediaRecording] Starting audio recording...');
 
-      // Clean up any existing recording first
       if (this.audioRecording) {
-        console.log('🧹 Cleaning up existing audio recording...');
+        console.log('[mediaRecording] Cleaning up existing audio recording...');
         try {
           await this.audioRecording.stopAndUnloadAsync();
           this.audioRecording = null;
         } catch (e) {
-          console.warn('⚠️ Error cleaning up old recording:', e);
+          console.warn('[mediaRecording] Error cleaning up old recording:', e);
           this.audioRecording = null;
         }
       }
 
-      // Initialize audio mode
       await this.initializeAudioMode();
 
-      // Create recording instance
       const recording = new Audio.Recording();
-
-      // Prepare recording with emergency settings
-      await recording.prepareToRecordAsync(
-        Audio.RecordingOptionsPresets.HIGH_QUALITY
-      );
-
-      // Start recording
+      await recording.prepareToRecordAsync(Audio.RecordingOptionsPresets.HIGH_QUALITY);
       await recording.startAsync();
       this.audioRecording = recording;
       this.recordingStartTime = Date.now();
 
-      console.log('✅ Audio recording started');
+      console.log('[mediaRecording] Audio recording started');
       return recording.getURI() || null;
     } catch (error) {
-      console.error('❌ Failed to start audio recording:', error);
-      Alert.alert('Recording Error', 'Failed to start audio recording');
+      console.error('[mediaRecording] Failed to start audio recording:', error);
+      // No Alert — caller may fall back to location-only SOS
       return null;
     }
   },
@@ -92,119 +78,175 @@ export const mediaRecordingService = {
   async stopAudioRecording(): Promise<string | null> {
     try {
       if (!this.audioRecording) {
-        console.warn('⚠️ No audio recording in progress');
+        console.warn('[mediaRecording] No audio recording in progress');
         return null;
       }
 
-      console.log('⏹️ Stopping audio recording...');
+      console.log('[mediaRecording] Stopping audio recording...');
       await this.audioRecording.stopAndUnloadAsync();
       const uri = this.audioRecording.getURI();
-      console.log('✅ Audio recording stopped:', uri);
+      console.log('[mediaRecording] Audio recording stopped:', uri);
 
       this.audioRecording = null;
       return uri || null;
     } catch (error) {
-      console.error('❌ Failed to stop audio recording:', error);
+      console.error('[mediaRecording] Failed to stop audio recording:', error);
+      this.audioRecording = null;
       return null;
     }
   },
 
   /**
-   * Start video recording (requires camera permission)
+   * Start video recording with enhanced error handling
    */
-  async startVideoRecording(cameraRef: any): Promise<string | null> {
+  async startVideoRecording(
+    cameraRef: {
+      recordAsync: (o?: CameraRecordingOptions) => Promise<{ uri: string } | undefined>;
+      stopRecording: () => void;
+    } | null
+  ): Promise<boolean> {
     try {
-      console.log('📹 Starting video recording...');
+      console.log('[VIDEO] 📹 Attempting to start video recording...');
 
       if (!cameraRef) {
-        console.warn('⚠️ Camera ref not available');
-        return null;
+        console.warn('[VIDEO] ❌ Camera ref is null - camera not mounted');
+        return false;
       }
 
-      this.cameraRef = cameraRef;
-      
-      const videoRecording = await cameraRef.recordAsync({
-        maxDuration: 300, // 5 min max
-      });
+      if (typeof cameraRef.recordAsync !== 'function') {
+        console.warn('[VIDEO] ❌ Camera ref missing recordAsync method');
+        return false;
+      }
 
-      this.videoRecording = videoRecording;
+      console.log('[VIDEO] ✅ Camera ref validated');
+
+      // Store camera ref
+      this.videoCameraRef = cameraRef;
+
+      // Start recording - DO NOT await immediately
+      console.log('[VIDEO] 🔴 Recording started (maxDuration: 300s)');
+      this.videoRecordingPromise = cameraRef.recordAsync({
+        maxDuration: 300, // 5 minutes max
+      });
       this.recordingStartTime = Date.now();
 
-      console.log('✅ Video recording started');
-      return videoRecording?.uri || null;
+      console.log('[VIDEO] ✅ Video recording promise created');
+      return true;
     } catch (error) {
-      console.error('❌ Failed to start video recording:', error);
-      return null;
+      console.error('[VIDEO] ❌ Failed to start video recording:', error);
+      this.videoRecordingPromise = null;
+      this.videoCameraRef = null;
+      return false;
     }
   },
 
   /**
-   * Stop video recording and return URI
+   * Stop video recording with proper error handling
    */
   async stopVideoRecording(): Promise<string | null> {
     try {
-      if (!this.videoRecording || !this.cameraRef) {
-        console.warn('⚠️ No video recording in progress');
+      console.log('[VIDEO] ⏹️ Attempting to stop video recording...');
+
+      if (!this.videoCameraRef) {
+        console.warn('[VIDEO] ❌ No camera ref - recording not started');
         return null;
       }
 
-      console.log('⏹️ Stopping video recording...');
-      await this.cameraRef.stopRecording();
-      const uri = this.videoRecording?.uri;
-      
-      console.log('✅ Video recording stopped:', uri);
-      this.videoRecording = null;
-      this.cameraRef = null;
+      if (!this.videoRecordingPromise) {
+        console.warn('[VIDEO] ❌ No recording promise - recording may not have started');
+        return null;
+      }
 
-      return uri || null;
+      console.log('[VIDEO] 🛑 Calling stopRecording on camera');
+      this.videoCameraRef.stopRecording();
+
+      console.log('[VIDEO] ⏳ Waiting for recording to finish...');
+      const result = await this.videoRecordingPromise;
+      const uri = result?.uri ?? null;
+
+      console.log('[VIDEO] ✅ Video recording stopped');
+      if (uri) {
+        console.log('[VIDEO] 📁 Video file path:', uri);
+        // Verify file exists
+        try {
+          const info = await FileSystem.getInfoAsync(uri);
+          if (info.exists) {
+            console.log(`[VIDEO] ✅ File verified - Size: ${info.size} bytes`);
+          } else {
+            console.warn('[VIDEO] ⚠️ File path returned but file does not exist');
+          }
+        } catch (e) {
+          console.warn('[VIDEO] ⚠️ Could not verify file:', e);
+        }
+      } else {
+        console.warn('[VIDEO] ⚠️ Video recording returned null URI');
+      }
+
+      this.videoRecordingPromise = null;
+      this.videoCameraRef = null;
+
+      return uri;
     } catch (error) {
-      console.error('❌ Failed to stop video recording:', error);
+      console.error('[VIDEO] ❌ Error stopping video recording:', error);
+      this.videoRecordingPromise = null;
+      this.videoCameraRef = null;
       return null;
     }
   },
 
-  /**
-   * Get current recording duration
-   */
   getRecordingDuration(): number {
     if (!this.audioRecording) return 0;
     return Math.floor((Date.now() - this.recordingStartTime) / 1000);
   },
 
   /**
-   * Clean up recording resources
+   * Stops any active audio or video safely (no throw).
    */
   async cleanupRecording(): Promise<void> {
     try {
       if (this.audioRecording) {
-        await this.audioRecording.stopAndUnloadAsync();
+        try {
+          await this.audioRecording.stopAndUnloadAsync();
+        } catch {
+          /* ignore */
+        }
         this.audioRecording = null;
       }
 
-      console.log('🧹 Recording resources cleaned up');
+      if (this.videoCameraRef && this.videoRecordingPromise) {
+        try {
+          this.videoCameraRef.stopRecording();
+          await this.videoRecordingPromise;
+        } catch {
+          /* ignore */
+        }
+        this.videoRecordingPromise = null;
+        this.videoCameraRef = null;
+      }
+
+      console.log('[mediaRecording] Recording resources cleaned up');
     } catch (error) {
-      console.warn('⚠️ Error cleaning up recording:', error);
+      console.warn('[mediaRecording] Error cleaning up recording:', error);
     }
   },
 
-  /**
-   * Save recording data with metadata (both audio and video)
-   */
   async saveRecordingMetadata(
     audioUri: string | null,
     videoUri?: string | null,
     location?: { latitude: number; longitude: number }
-  ): Promise<{ audioPath?: string; videoPath?: string; metadata: any } | null> {
+  ): Promise<{ audioPath?: string; videoPath?: string; metadata: Record<string, unknown> } | null> {
     try {
       if (!audioUri && !videoUri) {
-        console.warn('⚠️ No audio or video URI provided');
+        console.warn('[mediaRecording] No audio or video URI provided');
         return null;
       }
 
-      // Use caching storage with fallback
-      const cacheDir = (FileSystem as any).cacheDirectory || (FileSystem as any).documentDirectory || '';
+      const cacheDir =
+        (FileSystem as { cacheDirectory?: string; documentDirectory?: string }).cacheDirectory ||
+        (FileSystem as { cacheDirectory?: string; documentDirectory?: string }).documentDirectory ||
+        '';
       const metadataPath = `${cacheDir}sos_metadata_${Date.now()}.json`;
-      
+
       const metadata = {
         timestamp: new Date().toISOString(),
         audioUri: audioUri || null,
@@ -216,7 +258,7 @@ export const mediaRecordingService = {
       };
 
       await FileSystem.writeAsStringAsync(metadataPath, JSON.stringify(metadata));
-      console.log('💾 Recording metadata saved:', metadataPath);
+      console.log('[mediaRecording] Recording metadata saved:', metadataPath);
 
       return {
         audioPath: audioUri || undefined,
@@ -224,20 +266,17 @@ export const mediaRecordingService = {
         metadata,
       };
     } catch (error) {
-      console.error('❌ Failed to save recording metadata:', error);
+      console.error('[mediaRecording] Failed to save recording metadata:', error);
       return null;
     }
   },
 
-  /**
-   * Delete recording file
-   */
   async deleteRecording(uri: string): Promise<void> {
     try {
       await FileSystem.deleteAsync(uri);
-      console.log('🗑️ Recording deleted:', uri);
+      console.log('[mediaRecording] Recording deleted:', uri);
     } catch (error) {
-      console.warn('⚠️ Failed to delete recording:', error);
+      console.warn('[mediaRecording] Failed to delete recording:', error);
     }
   },
 };
