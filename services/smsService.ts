@@ -1,9 +1,9 @@
 import { encode as btoa } from 'base-64';
 
 // ⚠️ HARD-CODED CREDENTIALS (ONLY FOR TESTING)
-const TWILIO_ACCOUNT_SID = "AC24d5a433180722a4858c15942f230d01";
-const TWILIO_AUTH_TOKEN = "fb4778ae156ff72ee04df189087dc787";
-const TWILIO_PHONE_NUMBER = "+14788126254";
+const TWILIO_ACCOUNT_SID = "ACxxxxxxxxxxxxxxxxx";
+const TWILIO_AUTH_TOKEN = "xxxxxxxxxxxxxxxxxxxxxx";
+const TWILIO_PHONE_NUMBER = "+14xxxxxx";
 
 // Check if credentials exist
 const TWILIO_CONFIGURED = Boolean(TWILIO_ACCOUNT_SID && TWILIO_AUTH_TOKEN);
