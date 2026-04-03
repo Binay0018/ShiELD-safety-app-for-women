@@ -33,6 +33,32 @@
 
 ---
 
+## 📸 Screenshots
+
+### 🏠 Main Features
+
+| Home Screen | Contacts | Settings |
+|------------|----------|----------|
+| ![](assets/screenshots/home.jpeg) | ![](assets/screenshots/contact.jpeg) | ![](assets/screenshots/setting.jpeg) |
+
+---
+
+### 🚨 Emergency & Evidence System
+
+| SOS / Evidence Log | Evidence Details | Blockchain Metadata |
+|-------------------|------------------|---------------------|
+| ![](assets/screenshots/evidence.jpeg) | ![](assets/screenshots/evidenceDetails.jpeg) | ![](assets/screenshots/blockchainMetaData.jpeg) |
+
+---
+
+### 📍 Location Tracking
+
+| Map / Location View |
+|---------------------|
+| ![](assets/screenshots/location.jpeg) |
+
+---
+
 ## ✨ Key Features
 
 ### 🚨 SOS System
