@@ -1,227 +1,277 @@
-# 🛡️ SHEild – Blockchain Secured Safety App
+<div align="center">
 
-**A comprehensive women's safety application combining real-time location tracking, emergency alerts, media evidence capture, and blockchain-verified proof of incidents.**
+<img src="assets/icon.jpg" alt="SHEild Logo" width="120" height="120" style="border-radius: 20px"/>
 
----
+# 🛡️ SHEild
 
-## 📋 Table of Contents
+### *Blockchain-Secured Women's Safety Application*
 
-- [Overview](#overview)
-- [Key Features](#key-features)
-- [Tech Stack](#tech-stack)
-- [Project Architecture](#project-architecture)
-- [Setup Instructions](#setup-instructions)
-- [Environment Variables](#environment-variables)
-- [Usage](#usage)
-- [Folder Structure](#folder-structure)
-- [Important Notes](#important-notes)
-- [Future Improvements](#future-improvements)
+[![React Native](https://img.shields.io/badge/React%20Native-Expo%20SDK%2051+-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://expo.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white)](https://typescriptlang.org)
+[![Polygon](https://img.shields.io/badge/Polygon-8247E5?style=for-the-badge&logo=polygon&logoColor=white)](https://polygon.technology)
+[![Solidity](https://img.shields.io/badge/Solidity-363636?style=for-the-badge&logo=solidity&logoColor=white)](https://soliditylang.org)
+[![Twilio](https://img.shields.io/badge/Twilio-F22F46?style=for-the-badge&logo=twilio&logoColor=white)](https://twilio.com)
+[![Cloudinary](https://img.shields.io/badge/Cloudinary-3448C5?style=for-the-badge&logo=cloudinary&logoColor=white)](https://cloudinary.com)
 
----
+[![License: Proprietary](https://img.shields.io/badge/License-Proprietary-red.svg?style=flat-square)](LICENSE)
+[![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20iOS-lightgrey?style=flat-square)](https://expo.dev)
+[![Status](https://img.shields.io/badge/Status-Active%20Development-brightgreen?style=flat-square)]()
 
-## 🎯 Overview
+**SHEild** empowers women with instant emergency alerts, real-time GPS tracking, tamper-proof evidence recording, and blockchain-verified proof of every incident — all in one app.
 
-**SHEild** is a mobile safety application designed to empower women by providing:
+[Features](#-key-features) · [Tech Stack](#-tech-stack) · [Setup](#-setup-instructions) · [Architecture](#-architecture) · [Usage](#-usage) · [Roadmap](#-roadmap)
 
-- **Instant Emergency Alerts**: Send SOS signals via shake detection, voice activation, or button press
-- **Location Tracking**: Real-time GPS tracking with emergency contacts notified immediately
-- **Evidence Collection**: Automatic audio/video recording during SOS events
-- **Blockchain Verification**: All evidence is cryptographically hashed and anchored to Polygon blockchain
-- **SMS Notifications**: Emergency contacts receive detailed SOS alerts via Twilio
-- **Risk Assessment**: ML-based risk monitoring based on location, time, and movement patterns
-- **Contact Management**: Add and manage emergency contacts with priority levels
+</div>
 
 ---
 
 ## 📸 Screenshots
 
-### 🏠 Main Features
+<div align="center">
 
-| Home Screen | Contacts | Settings |
-|------------|----------|----------|
-| ![](assets/screenshots/home.jpeg) | ![](assets/screenshots/contact.jpeg) | ![](assets/screenshots/setting.jpeg) |
+### Core Screens
+
+| Home & SOS | Contacts | Settings |
+|:-----------:|:--------:|:--------:|
+| ![Home](assets/screenshots/home.jpeg) | ![Contacts](assets/screenshots/contact.jpeg) | ![Settings](assets/screenshots/setting.jpeg) |
+
+### Evidence & Blockchain
+
+| Evidence Log | Evidence Details | Blockchain Metadata |
+|:------------:|:----------------:|:-------------------:|
+| ![Evidence](assets/screenshots/evidence.jpeg) | ![Details](assets/screenshots/evidenceDetails.jpeg) | ![Blockchain](assets/screenshots/blockchainMetaData.jpeg) |
+
+### Location Tracking
+
+| Map View |
+|:--------:|
+| ![Map](assets/screenshots/location.jpeg) |
+
+</div>
 
 ---
 
-### 🚨 Emergency & Evidence System
+## 🎯 Overview
 
-| SOS / Evidence Log | Evidence Details | Blockchain Metadata |
-|-------------------|------------------|---------------------|
-| ![](assets/screenshots/evidence.jpeg) | ![](assets/screenshots/evidenceDetails.jpeg) | ![](assets/screenshots/blockchainMetaData.jpeg) |
+SHEild is a **mobile safety platform** designed from the ground up to protect women in threatening situations. It combines multiple safety layers into a single, easy-to-use application:
 
----
-
-### 📍 Location Tracking
-
-| Map / Location View |
-|---------------------|
-| ![](assets/screenshots/location.jpeg) |
+| Layer | What It Does |
+|-------|-------------|
+| 🚨 **Instant SOS** | Shake, voice, or tap to trigger emergency alerts in seconds |
+| 📍 **GPS Tracking** | Real-time location shared with trusted contacts via Google Maps links |
+| 🎙️ **Evidence Capture** | Automatic audio/video recording uploaded to the cloud |
+| ⛓️ **Blockchain Proof** | Evidence cryptographically anchored on Polygon — tamper-proof forever |
+| 📲 **SMS Dispatch** | Emergency contacts notified immediately via Twilio with location + media links |
+| 🧠 **Risk Monitoring** | ML-powered real-time risk assessment based on location, time, and movement |
 
 ---
 
 ## ✨ Key Features
 
-### 🚨 SOS System
+### 🚨 Multi-Trigger SOS System
 
-- **Multiple Trigger Methods**:
-  - 🏃 Shake detection (device shake triggers emergency)
-  - 🎤 Voice trigger (say "SOS" or predefined phrase)
-  - 👆 Manual button press on home screen
-- **Auto-Recording**: Captures 15 seconds of audio when triggered
-- **Location Capture**: Records exact GPS coordinates at time of emergency
-- **Cooldown Prevention**: 5-second cooldown between triggers to avoid false alarms
+Three ways to activate an emergency — whichever is fastest in the moment:
 
-### 📍 Location Tracking
+- **🏃 Shake Detection** — Rapidly shake your device 3+ times; recording starts instantly
+- **🎤 Voice Activation** — Say "SOS" or a custom phrase to trigger hands-free
+- **👆 Manual Button** — One tap on the home screen; zero delay
 
-- Real-time GPS positioning (highest accuracy)
-- Google Maps integration for visual location display
-- Location sharing with emergency contacts via SMS
-- Map view with safety indicators
+Every SOS trigger automatically:
+1. Records 15 seconds of audio evidence
+2. Captures exact GPS coordinates
+3. Uploads media to Cloudinary
+4. Anchors evidence hash on Polygon blockchain
+5. Sends SMS alerts to up to 5 emergency contacts
+6. Stores everything locally in an evidence log
 
-### 📱 SMS Alerts (Twilio)
+> A 5-second cooldown prevents accidental false alarms.
 
-- Emergency contacts receive detailed SMS with:
-  - Timestamp of incident
-  - Exact location coordinates
-  - Google Maps link
-  - Media evidence URL
-  - Blockchain proof reference
-- Supports up to 5 emergency contacts
-- Automatic phone number formatting (E.164)
+---
 
-### 🎥 Media Recording
+### 📍 Real-Time Location Tracking
 
-- **Audio Recording**: 15-second automatic capture using expo-av
-- **Video Recording**: Emergency camera stream (if available)
-- **Cloud Storage**: Uploaded to Cloudinary with public URLs
-- **Graceful Fallback**: App continues if recording fails
+- Highest-accuracy GPS via `expo-location`
+- Google Maps integration with visual location display
+- Emergency contacts receive a direct Google Maps link via SMS
+- Safety indicators overlay on the map view
 
-### 🗄️ Cloudinary Storage
+---
 
-- Secure media hosting for evidence files
-- Public URLs for easy sharing in SMS
-- Automatic URL shortening to fit SMS character limit
+### 📲 SMS Emergency Alerts (Twilio)
 
-### ⛓️ Blockchain Integration (Polygon Amoy)
+Each alert SMS includes:
 
-- **Smart Contract**: SOSEvidence.sol deployed on Polygon
-- **Evidence Hashing**: Cryptographic proof of incident
-- **On-Chain Storage**: Transaction hash and proof ID recorded
-- **Fallback**: Demo hash if blockchain sync fails (non-blocking)
-- **Network**: Polygon Amoy Testnet
+```
+🚨 EMERGENCY ALERT
+Name: [User Name]
+Time: [Timestamp]
+Location: [Coordinates]
+Maps: https://maps.google.com/?q=[lat],[lng]
+Evidence: [Cloudinary URL]
+Blockchain Proof: [Transaction Hash]
+```
 
-### 👛 Wallet System
+- Supports up to **5 emergency contacts**
+- Auto-formats phone numbers to E.164 international standard
+- Gracefully fails silently — SOS continues even if SMS fails
 
-- Hardhat configuration for local blockchain testing
-- Contract deployment scripts in `blockchain/ignition/modules/`
-- Demo transaction hash generation for UI
+---
 
-### 📋 Evidence Log UI
+### 🎥 Media Recording & Cloud Storage
 
-- Chronological list of all SOS events
-- Evidence cards showing:
-  - Timestamp and location
-  - Media status (audio/video recorded)
-  - Blockchain status (on-chain or pending)
-- "View Details" modal with:
-  - Full location information
-  - Audio/video playback
-  - SMS message sent to contacts
-  - Blockchain proof hashes
-  - Metadata
+| Feature | Detail |
+|---------|--------|
+| Audio recording | 15 seconds, auto-triggered via `expo-av` |
+| Video recording | Emergency camera stream (when available) |
+| Cloud hosting | Cloudinary — public URLs for sharing in SMS |
+| Local fallback | Evidence saved locally if upload fails |
+| Free tier | 25 GB storage + 25 GB bandwidth/month |
+
+---
+
+### ⛓️ Blockchain Evidence Verification (Polygon Amoy)
+
+Every SOS event produces a **cryptographic proof**:
+
+```
+Evidence Hash → Polygon Amoy Testnet → Transaction Hash
+```
+
+- Smart contract: `SOSEvidence.sol` deployed on Polygon Amoy
+- Evidence is hashed and stored on-chain — cannot be altered retroactively
+- Transaction hash and proof ID recorded in the evidence log
+- Falls back to a demo hash if blockchain sync fails (non-blocking)
+- Get test MATIC from [Polygon Faucet](https://faucet.polygon.technology/)
+
+---
 
 ### 🧠 ML Risk Monitoring
 
-- Real-time risk assessment every 10 seconds
-- Factors evaluated:
-  - Location type (safe/risky area)
-  - Time of day (evening/night higher risk)
-  - Movement pattern (stationary/moving)
-  - Incident history
-- Risk levels: LOW, MEDIUM, HIGH, CRITICAL
-- Emoji-based recommendations on HomeScreen
+Real-time risk assessment runs every 10 seconds, factoring in:
+
+| Factor | What's Measured |
+|--------|----------------|
+| Location Type | Safe zone vs. potentially risky area |
+| Time of Day | Evening/night flagged as higher risk |
+| Movement Pattern | Stationary vs. moving; unusual patterns |
+| Incident History | Prior SOS events in the area |
+
+**Risk Levels:** `LOW` · `MEDIUM` · `HIGH` · `CRITICAL`
+
+Emoji-based recommendations display on the home screen.
+
+---
+
+### 📋 Evidence Log
+
+A complete, searchable history of every SOS event:
+
+- Chronological list with evidence cards
+- Each card shows: timestamp, location, media status, blockchain status
+- "View Full Details" modal includes:
+  - Exact location with Google Maps link
+  - Audio playback controls
+  - Blockchain proof hashes
+  - Full SMS message sent to contacts
+  - Complete metadata
 
 ---
 
 ## 🛠️ Tech Stack
 
 ### Frontend
-
-- **React Native** (Expo) - Cross-platform mobile framework
-- **Expo Router** - File-based routing and navigation
-- **TypeScript** - Type-safe development
-- **expo-av** - Audio and video recording
-- **expo-location** - GPS positioning
-- **expo-camera** - Camera access
-- **expo-blur** - UI effects
-
-### Backend (Optional)
-
-- **Node.js + Express** - Secure SMS API
-- **CORS** - Cross-origin requests
+| Technology | Purpose |
+|-----------|---------|
+| React Native (Expo SDK 51+) | Cross-platform mobile framework |
+| Expo Router | File-based routing and navigation |
+| TypeScript | Type-safe development |
+| expo-av | Audio and video recording |
+| expo-location | GPS positioning |
+| expo-camera | Camera access |
+| expo-blur | Glassmorphism UI effects |
+| AsyncStorage | Local device persistence |
 
 ### Cloud & Services
-
-- **Twilio** - SMS delivery to contacts
-- **Cloudinary** - Media file hosting
-- **Firebase** - Authentication (optional)
+| Service | Purpose |
+|---------|---------|
+| Twilio | SMS delivery to emergency contacts |
+| Cloudinary | Media file hosting and public URLs |
+| Firebase | Authentication (optional) |
 
 ### Blockchain
+| Technology | Purpose |
+|-----------|---------|
+| Polygon Amoy Testnet | Smart contract deployment |
+| ethers.js | Blockchain interaction from JS |
+| Hardhat | Local testing and contract deployment |
+| Solidity | Smart contract language |
 
-- **Polygon Amoy Testnet** - Smart contract deployment
-- **ethers.js** - Blockchain interaction
-- **Hardhat** - Local testing and deployment
-- **Solidity** - Smart contract language
+### Backend (Optional)
+| Technology | Purpose |
+|-----------|---------|
+| Node.js + Express | Secure SMS proxy API |
+| CORS | Cross-origin request handling |
 
-### Storage
-
-- **AsyncStorage** - Local device storage
-- **Expo FileSystem** - File management
+### ML
+| Technology | Purpose |
+|-----------|---------|
+| Python (scikit-learn) | Risk model training |
+| Flask | ML prediction API server |
+| risk_model.pkl | Pre-trained risk classifier |
 
 ---
 
-## 🏗️ Project Architecture
+## 🏗️ Architecture
 
 ```
-┌─────────────────────────────────────────────────┐
-│     React Native App (Expo)                     │
-├─────────────────────────────────────────────────┤
-│  Home Screen                                    │
-│  ├─ SOS Button                                  │
-│  ├─ Risk Monitor Card                           │
-│  ├─ Emergency Contacts Quick Access             │
-│  └─ Evidence Log                                │
-└──────────────┬──────────────────────────────────┘
-               │
-    ┌──────────┼──────────┐
-    │          │          │
-    ▼          ▼          ▼
-┌────────┐ ┌────────┐ ┌──────────┐
-│Location│ │Media   │ │Emergency │
-│Service │ │Service │ │Notify    │
-└────────┘ └────────┘ └──────┬───┘
-    │          │             │
-    └──────────┼─────────────┘
-               │
-        ┌──────┴──────┐
-        │             │
-        ▼             ▼
-    ┌────────┐  ┌──────────┐
-    │Twilio  │  │Blockchain│
-    │SMS API │  │(Polygon) │
-    └────────┘  └──────────┘
+┌─────────────────────────────────────────────────────────┐
+│                  React Native App (Expo)                │
+│                                                         │
+│   ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌───────┐  │
+│   │  Home    │  │Evidence  │  │Contacts  │  │  Map  │  │
+│   │ + SOS    │  │   Log    │  │ Manager  │  │ View  │  │
+│   └────┬─────┘  └──────────┘  └──────────┘  └───────┘  │
+└────────┼────────────────────────────────────────────────┘
+         │ SOS Trigger (shake / voice / button)
+         ▼
+┌─────────────────────────────────────────────────────────┐
+│                     SOS Handler                         │
+│         (sosHandler.ts + emergencyNotificationService)  │
+└───────┬─────────────┬──────────────────┬────────────────┘
+        │             │                  │
+        ▼             ▼                  ▼
+┌──────────────┐ ┌──────────┐  ┌─────────────────┐
+│  Location    │ │  Media   │  │   Evidence      │
+│  Service     │ │ Service  │  │   Storage       │
+│ (GPS coords) │ │(audio/   │  │ (AsyncStorage)  │
+└──────┬───────┘ │ video)   │  └─────────────────┘
+       │         └────┬─────┘
+       │              │
+       │         ┌────▼──────────────┐
+       │         │  Cloudinary       │
+       │         │  (media upload)   │
+       │         └────┬──────────────┘
+       │              │ public URL
+       └──────────────┼──────────────┐
+                      ▼              ▼
+              ┌──────────────┐  ┌──────────────┐
+              │  Twilio SMS  │  │  Blockchain  │
+              │  (contacts)  │  │  (Polygon)   │
+              └──────────────┘  └──────────────┘
 ```
 
-**Data Flow:**
+**Complete Data Flow:**
 
-1. **SOS Trigger** → Shake, voice, or button
-2. **Location Capture** → GPS coordinates
-3. **Media Recording** → Audio/video via expo-av
-4. **Cloud Upload** → Cloudinary hosting
-5. **Blockchain Hash** → Evidence proof on Polygon
-6. **Evidence Save** → Local storage + metadata
-7. **SMS Dispatch** → Twilio to emergency contacts
-8. **UI Display** → Evidence card in Evidence Screen
+```
+① SOS Trigger        →  Shake / Voice / Button
+② Location Capture   →  GPS coordinates (expo-location)
+③ Media Recording    →  15s audio via expo-av
+④ Cloud Upload       →  Cloudinary (public URL)
+⑤ Blockchain Hash    →  Evidence proof on Polygon Amoy
+⑥ Evidence Saved     →  Local AsyncStorage + full metadata
+⑦ SMS Dispatch       →  Twilio → up to 5 contacts
+⑧ UI Updated         →  Evidence card appears in log
+```
 
 ---
 
@@ -231,110 +281,104 @@
 
 - Node.js 16+ and npm
 - Expo CLI: `npm install -g expo-cli`
-- Android emulator or physical Android device with Expo Go app
-- Twilio account (for SMS functionality)
-- Cloudinary account (for media storage)
-
-### Step 1: Install Dependencies
-
-```bash
-cd ShiELD-safety-app-for-women
-
-# Install npm packages
-npm install
-
-# Install iOS pods (macOS only)
-cd ios && pod install && cd ..
-```
-
-### Step 2: Configure Environment Variables
-
-Copy template and add your credentials:
-
-```bash
-# From the root directory
-cp .env.example .env
-```
-
-Edit `.env` with your credentials (see [Environment Variables](#environment-variables) section)
-
-### Step 3: Start the App
-
-```bash
-# Terminal 1: Start Expo server
-npx expo start -c
-
-# In the terminal:
-# Press 'a' for Android
-# Press 'i' for iOS
-# Press 'w' for web (limited functionality)
-```
-
-### Step 4: Open on Phone/Emulator
-
-**Android:**
-
-- Open Expo Go app on your phone
-- Scan the QR code shown in terminal
-- App will load in ~30 seconds
-
-**iOS:**
-
-- Open Camera app on iPhone
-- Scan the QR code shown in terminal
-- Follow the link that appears
-
-**Android Emulator:**
-
-- Emulator must be running
-- Press 'a' in terminal
-- App will auto-deploy
+- Android emulator or physical device with [Expo Go](https://expo.dev/go)
+- Accounts: [Twilio](https://twilio.com), [Cloudinary](https://cloudinary.com)
 
 ---
 
-## 🔧 Environment Variables
-
-### Create `.env` File
+### Step 1 — Clone & Install
 
 ```bash
-# Twilio Configuration (SMS alerts)
-EXPO_PUBLIC_TWILIO_ACCOUNT_SID=your_account_sid_here
+git clone https://github.com/your-username/ShiELD-safety-app-for-women.git
+cd ShiELD-safety-app-for-women
+
+npm install
+
+# iOS only (macOS required)
+cd ios && pod install && cd ..
+```
+
+---
+
+### Step 2 — Configure Environment Variables
+
+```bash
+cp .env.example .env
+```
+
+Then open `.env` and fill in your credentials:
+
+```env
+# ─── Twilio (SMS Alerts) ─────────────────────────────────
+EXPO_PUBLIC_TWILIO_ACCOUNT_SID=ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 EXPO_PUBLIC_TWILIO_AUTH_TOKEN=your_auth_token_here
 EXPO_PUBLIC_TWILIO_PHONE_NUMBER=+1234567890
 
-# Cloudinary Configuration (Media storage)
+# ─── Cloudinary (Media Storage) ──────────────────────────
 EXPO_PUBLIC_CLOUDINARY_CLOUD_NAME=your_cloud_name
 EXPO_PUBLIC_CLOUDINARY_UPLOAD_PRESET=your_upload_preset
 
-# Blockchain Configuration (Polygon Amoy)
+# ─── Blockchain (Polygon Amoy Testnet) ───────────────────
 POLYGON_RPC_URL=https://rpc-amoy.polygon.technology
 POLYGON_CHAIN_ID=80002
 
-# Firebase (Optional, for future authentication)
+# ─── Firebase (Optional — future auth) ───────────────────
 FIREBASE_API_KEY=your_api_key
-FIREBASE_AUTH_DOMAIN=your_auth_domain
+FIREBASE_AUTH_DOMAIN=your_project.firebaseapp.com
 ```
 
-### How to Get Credentials
+<details>
+<summary><b>📖 How to get each credential</b></summary>
 
-**Twilio:**
+**Twilio**
+1. Go to [console.twilio.com](https://console.twilio.com)
+2. Copy **Account SID** and **Auth Token** from the dashboard
+3. Under "Verified Caller IDs", add and verify your Twilio phone number
+4. Use that number as `TWILIO_PHONE_NUMBER`
 
-1. Go to https://console.twilio.com
-2. Copy "Account SID" and "Auth Token"
-3. Create a verified phone number in "Verified Caller IDs"
-4. Use that number as TWILIO_PHONE_NUMBER
+**Cloudinary**
+1. Go to [cloudinary.com](https://cloudinary.com) and sign up
+2. Copy your **Cloud Name** from the dashboard
+3. Go to **Settings → Upload → Upload Presets** → create a new preset
+4. Copy the preset name as `CLOUDINARY_UPLOAD_PRESET`
 
-**Cloudinary:**
+**Polygon Amoy**
+- The RPC URL is already provided above — no account needed
+- To deploy the smart contract, get free test MATIC from the [Polygon Faucet](https://faucet.polygon.technology/)
 
-1. Go to https://cloudinary.com
-2. Sign up and copy "Cloud Name"
-3. Create an upload preset in Settings
-4. Copy the preset name
+</details>
 
-**Polygon Amoy:**
+---
 
-- RPC URL: https://rpc-amoy.polygon.technology (already provided)
-- Get test MATIC from faucet: https://faucet.polygon.technology/
+### Step 3 — Start the App
+
+```bash
+# Clear cache and start Expo
+npx expo start -c
+```
+
+| Key | Action |
+|-----|--------|
+| `a` | Open on Android emulator |
+| `i` | Open on iOS simulator (macOS only) |
+| `w` | Open in browser (limited features) |
+
+**On physical device:** Open Expo Go → scan the QR code shown in terminal.
+
+---
+
+### Step 4 — (Optional) Deploy Smart Contract
+
+```bash
+cd blockchain
+npm install
+
+# Compile contract
+npx hardhat compile
+
+# Deploy to Polygon Amoy
+npx hardhat ignition deploy ./ignition/modules/SOSEvidence.js --network amoy
+```
 
 ---
 
@@ -342,51 +386,45 @@ FIREBASE_AUTH_DOMAIN=your_auth_domain
 
 ### Triggering SOS
 
-**Method 1: Shake Detection**
+**Shake:** Rapidly shake your device 3+ times → recording starts automatically
 
-- Rapidly shake your device 3+ times
-- Automatic 15-second recording starts
-- Location captured and SMS sent
+**Voice:** Say "SOS" (if voice trigger is enabled in Settings) → hands-free activation
 
-**Method 2: Voice Activation**
+**Button:** Tap the large red SOS button on the home screen → instant activation
 
-- Say "SOS" or predefined phrase (if voice trigger enabled)
-- Same as shake: records, captures location, sends alert
-
-**Method 3: Manual Button**
-
-- Tap red "SOS" button on HomeScreen
-- Instant emergency activation
-- No delay
+---
 
 ### Managing Emergency Contacts
 
-1. Navigate to **Contacts** screen
-2. Tap **Add Contact**
-3. Enter name and phone number
-4. Confirm and save
-5. Contacts automatically sorted by priority (first 5 sent alerts)
+1. Go to **Contacts** tab
+2. Tap **Add Contact** → enter name + phone number → Save
+3. First 5 contacts (by priority) receive SMS alerts
+4. Long-press a contact to edit or remove
+
+---
 
 ### Viewing Evidence
 
-1. Navigate to **Evidence** screen
-2. See chronological list of all SOS events
-3. Tap any evidence card to expand
-4. Tap **"View Full Details"** for:
-   - Exact location with map link
-   - Audio playback controls
-   - Blockchain proof hashes
-   - SMS message that was sent
-   - Metadata (timestamp, type, note)
+1. Go to **Evidence** tab
+2. Browse chronological list of all SOS events
+3. Tap a card → **"View Full Details"** for:
+   - Location + Google Maps link
+   - Audio playback
+   - Blockchain proof hash
+   - SMS message sent to contacts
 
-### Checking Safety Score
+---
 
-1. Open **Home** screen
-2. Below SOS button, see **Risk Assessment** card
-3. Shows:
-   - Current risk level (LOW/MEDIUM/HIGH/CRITICAL)
-   - Factors contributing to risk
-   - Recommendation for your situation
+### Checking Your Safety Score
+
+The **Risk Assessment** card on the home screen updates every 10 seconds:
+
+```
+🟢 LOW      — Area is generally safe; continue normally
+🟡 MEDIUM   — Stay alert; share location with a contact
+🔴 HIGH     — Consider moving to a public space
+🚨 CRITICAL — Trigger SOS or call emergency services
+```
 
 ---
 
@@ -394,184 +432,197 @@ FIREBASE_AUTH_DOMAIN=your_auth_domain
 
 ```
 ShiELD-safety-app-for-women/
-├── app/                              # Expo Router pages
-│   ├── _layout.tsx                   # Root layout & error boundary
-│   ├── index.tsx                     # Entry point
-│   ├── Login.tsx, Signup.tsx          # Auth screens
-│   ├── Permission.tsx                # Permission request
-│   └── (tabs)/                       # Tab-based navigation (main app)
-│       ├── _layout.tsx               # Tab router
-│       ├── index.tsx                 # Home screen
-│       ├── contacts.tsx              # Emergency contacts
-│       ├── evidence.tsx              # Evidence log
-│       ├── map.tsx                   # Location map
-│       └── settings.tsx              # App settings
 │
-├── screens/                          # Full-page screens
-│   ├── HomeScreen.tsx                # Home with SOS + risk card
-│   ├── EvidenceScreen.tsx            # Evidence log list
-│   ├── EvidenceDetailsScreen.tsx     # Evidence details modal
-│   ├── ContactsScreen.tsx            # Contact management
-│   ├── MapScreen.tsx                 # Map with location
-│   └── SettingsScreen.tsx            # User preferences
+├── app/                          # Expo Router pages
+│   ├── _layout.tsx               # Root layout & error boundary
+│   ├── index.tsx                 # Entry point (redirect)
+│   ├── Login.tsx                 # Login screen
+│   ├── Signup.tsx                # Registration screen
+│   ├── Permission.tsx            # Permission request screen
+│   └── (tabs)/                   # Tab navigation
+│       ├── _layout.tsx           # Tab router config
+│       ├── index.tsx             # Home tab
+│       ├── contacts.tsx          # Contacts tab
+│       ├── evidence.tsx          # Evidence log tab
+│       ├── map.tsx               # Map tab
+│       └── settings.tsx          # Settings tab
 │
-├── components/                       # Reusable UI components
-│   ├── SOSButton.tsx                 # Red SOS button
-│   ├── EvidenceCard.tsx              # Evidence list item
-│   ├── ContactCard.tsx               # Contact list item
-│   ├── EmergencyCameraView.tsx       # Camera component
-│   ├── LocationBadge.tsx             # Location display
-│   ├── GlassCard.tsx                 # Glassmorphism card
+├── screens/                      # Full-page screen components
+│   ├── HomeScreen.tsx            # SOS button + risk card
+│   ├── EvidenceScreen.tsx        # Evidence list
+│   ├── EvidenceDetailsScreen.tsx # Evidence detail modal
+│   ├── ContactsScreen.tsx        # Contact management
+│   ├── MapScreen.tsx             # GPS map view
+│   └── SettingsScreen.tsx        # User preferences
+│
+├── components/                   # Reusable UI components
+│   ├── SOSButton.tsx             # Animated SOS trigger button
+│   ├── EvidenceCard.tsx          # Evidence list item
+│   ├── ContactCard.tsx           # Contact list item
+│   ├── EmergencyCameraView.tsx   # Camera component
+│   ├── LocationBadge.tsx         # Location display chip
+│   ├── GlassCard.tsx             # Glassmorphism card
 │   └── ...
 │
-├── services/                         # Business logic
-│   ├── authContext.js                # Authentication context
-│   ├── authService.js                # Auth logic
-│   ├── smsService.ts                 # Twilio SMS (direct API)
-│   ├── sosHandler.ts                 # SOS event handler
-│   ├── emergencyNotificationService.ts # Contact notification
-│   ├── blockchainService.ts          # Blockchain interaction
-│   ├── cloudinaryService.ts          # Media upload
-│   ├── mediaRecordingService.ts      # Audio/video recording
-│   ├── cameraPermissionService.ts    # Camera permissions
-│   ├── locationService.ts            # GPS location
-│   ├── permissionsHandler.ts         # Permission requests
-│   ├── storageService.ts             # Local storage (AsyncStorage)
-│   └── ...
+├── services/                     # Business logic & API integrations
+│   ├── sosHandler.ts             # Core SOS event orchestrator
+│   ├── emergencyNotificationService.ts  # Contact notification
+│   ├── smsService.ts             # Twilio SMS (direct API)
+│   ├── blockchainService.ts      # Polygon interaction
+│   ├── cloudinaryService.ts      # Media upload
+│   ├── mediaRecordingService.ts  # Audio/video recording
+│   ├── locationService.ts        # GPS positioning
+│   ├── storageService.ts         # AsyncStorage wrapper
+│   ├── permissionsHandler.ts     # Permission requests
+│   ├── authService.js            # Auth logic
+│   └── authContext.js            # Auth React context
 │
-├── hooks/                            # Custom React hooks
-│   ├── useRiskMonitoring.ts          # ML risk calculation
-│   ├── useMultiShakeDetection.ts     # Shake detection
-│   ├── useShakeDetection.ts          # Single shake event
-│   └── useVoiceTrigger.ts            # Voice "SOS" detection
+├── hooks/                        # Custom React hooks
+│   ├── useRiskMonitoring.ts      # ML risk calculation
+│   ├── useMultiShakeDetection.ts # Multi-shake event
+│   ├── useShakeDetection.ts      # Single shake event
+│   └── useVoiceTrigger.ts        # Voice "SOS" detection
 │
-├── constants/                        # App constants
-│   └── theme.ts                      # Colors, spacing, fonts
+├── constants/
+│   └── theme.ts                  # Colors, spacing, typography
 │
-├── assets/                           # Images, icons, fonts
-│   ├── icon.jpg, splash.jpg          # App branding
-│   └── adaptive-icon.jpg             # Android icon
-│
-├── blockchain/                       # Smart contract code
+├── blockchain/                   # Smart contract
 │   ├── contracts/
-│   │   └── SOSEvidence.sol           # Evidence storage contract
-│   ├── hardhat.config.js             # Hardhat configuration
-│   ├── ignition/
-│   │   └── modules/                  # Deployment scripts
-│   └── package.json                  # Hardhat dependencies
+│   │   └── SOSEvidence.sol       # Evidence storage contract
+│   ├── hardhat.config.js         # Hardhat config
+│   ├── ignition/modules/         # Deployment scripts
+│   └── package.json
 │
-├── ml/                               # Machine learning (risk model)
-│   ├── train_model.py                # Model training script
-│   ├── risk_model.pkl                # Trained model
-│   └── server.py                     # ML prediction API
+├── ml/                           # Machine learning risk model
+│   ├── train_model.py            # Model training script
+│   ├── risk_model.pkl            # Trained model artifact
+│   └── server.py                 # Flask prediction API
 │
-├── backend/ (Optional)               # Secure SMS backend
-│   ├── server.js                     # Express API
-│   ├── package.json                  # Backend dependencies
-│   └── .env                          # Backend credentials
+├── backend/                      # Optional secure SMS backend
+│   ├── server.js                 # Express proxy server
+│   ├── package.json
+│   └── .env
 │
-├── .env                              # Frontend environment variables
-├── app.json                          # Expo configuration
-├── package.json                      # Project dependencies
-├── tsconfig.json                     # TypeScript config
-├── babel.config.js                   # Babel transpiler config
-└── README.md                         # This file
+├── assets/
+│   ├── screenshots/              # App screenshots (used in README)
+│   ├── icon.jpg                  # App icon
+│   └── adaptive-icon.jpg         # Android adaptive icon
+│
+├── .env                          # Environment variables (not committed)
+├── .env.example                  # Environment variable template
+├── app.json                      # Expo configuration
+├── package.json
+├── tsconfig.json
+└── babel.config.js
 ```
+
+---
+
+## 🔐 Permissions Required
+
+```json
+{
+  "android": {
+    "permissions": [
+      "ACCESS_COARSE_LOCATION",
+      "ACCESS_FINE_LOCATION",
+      "CAMERA",
+      "RECORD_AUDIO",
+      "READ_CONTACTS",
+      "VIBRATE"
+    ]
+  }
+}
+```
+
+All permissions are requested at first launch with clear explanations of why each is needed.
 
 ---
 
 ## 📝 Important Notes
 
-### Twilio Configuration
+<details>
+<summary><b>Twilio SMS</b></summary>
 
-- ✅ **Required** for SMS functionality
-- Free tier provides $15 credit
-- Each SMS costs ~$0.0075
-- Without valid credentials, SMS silently fails (app continues)
-- Test numbers must be in "Verified Caller IDs"
+- Required for SMS functionality
+- Free tier provides **$15 credit** (~2,000 messages at $0.0075/SMS)
+- Test phone numbers must be added to "Verified Caller IDs" in the Twilio console
+- App continues functioning (evidence saved, blockchain anchored) even if SMS fails
 
-### Blockchain (Polygon Amoy)
+</details>
 
-- ✅ **Optional** - app works without it
-- Fallback generates demo hashes if sync fails
-- Requires test MATIC tokens from faucet
-- Non-critical failures (doesn't block SOS)
+<details>
+<summary><b>Blockchain (Polygon Amoy)</b></summary>
 
-### Cloudinary Media Storage
+- Fully optional — app works without it
+- If blockchain sync fails, a demo hash is generated so the UI is unaffected
+- Requires free test MATIC from the [Polygon Faucet](https://faucet.polygon.technology/)
+- Evidence hashes are immutable once anchored — proof cannot be disputed
 
-- ✅ **Optional** - app records video locally if upload fails
-- Public URLs needed for SMS sharing
-- Free tier: 25 GB storage, 25 GB bandwidth/month
+</details>
 
-### Permissions Required
+<details>
+<summary><b>Cloudinary Media Storage</b></summary>
 
-```json
-{
-  "permissions": [
-    "ACCESS_COARSE_LOCATION",
-    "ACCESS_FINE_LOCATION",
-    "CAMERA",
-    "RECORD_AUDIO",
-    "READ_CONTACTS"
-  ]
-}
+- Optional — evidence is saved locally if upload fails
+- Public URLs are required for including media links in SMS
+- Free tier: **25 GB storage + 25 GB bandwidth/month**
+
+</details>
+
+<details>
+<summary><b>Troubleshooting</b></summary>
+
+```bash
+# App won't start or behaves oddly
+npx expo start -c        # Clear Expo cache
+
+# Module errors after pulling latest code
+rm -rf node_modules && npm install
+
+# SMS not sending
+# → Check Twilio credentials in .env
+# → Verify recipient number is in "Verified Caller IDs"
+
+# Blockchain errors
+# → Ensure your wallet has test MATIC
+# → Confirm POLYGON_RPC_URL is reachable
+
+# Location not working
+# → Ensure location permissions are granted in device Settings
 ```
 
-### React Native Version
-
-- Expo SDK 51+
-- Compatible with iOS 12+, Android 6+
-- Tested on Android emulator and physical devices
+</details>
 
 ---
 
-## 🔮 Future Improvements
+## 🗺️ Roadmap
 
-### Short Term
-
-- [ ] Add photo evidence capture
-- [ ] Implement live location sharing duration control
-- [ ] Add custom SOS phrases for voice trigger
-- [ ] Create emergency contact approval system
-- [ ] Add incident categorization (accident, harassment, etc.)
+### Near Term
+- [ ] Photo evidence capture (in addition to audio/video)
+- [ ] Custom SOS voice phrases in Settings
+- [ ] Live location sharing duration control
+- [ ] Emergency contact approval / confirmation system
+- [ ] Incident categorization (accident, harassment, medical, etc.)
 
 ### Medium Term
-
-- [ ] Cloud backup of evidence to Firebase
-- [ ] Push notifications for in-app alerts
-- [ ] Offline mode with local caching
-- [ ] Multi-language support (Hindi, Marathi, etc.)
-- [ ] Community safety heat map
+- [ ] Firebase cloud backup for evidence log
+- [ ] Push notifications for in-app SOS acknowledgments
+- [ ] Offline mode with local caching and sync on reconnect
+- [ ] Multi-language support (Hindi, Marathi, Tamil, etc.)
+- [ ] Community-sourced safety heat map
 
 ### Long Term
-
-- [ ] In-app web portal for authorities
-- [ ] Police integration APIs
-- [ ] Predictive safety routing
-- [ ] Behavioral pattern analysis
-- [ ] Integration with wearables (smartwatch SOS)
-
----
-
-## 📞 Support
-
-For issues or questions:
-
-1. **Check the logs**: Restart with `npx expo start -c`
-2. **Verify `.env`**: Ensure all credentials are correct
-3. **Clear cache**: `rm -rf .expo && npm install`
-4. **Test SMS directly**: Use Twilio console to test credentials
+- [ ] Web portal for evidence review by authorities
+- [ ] Police department integration APIs
+- [ ] Predictive safety routing ("avoid this area at night")
+- [ ] Behavioral pattern analysis for proactive alerts
+- [ ] Wearable integration (Apple Watch / WearOS SOS)
 
 ---
 
-## 📄 License
+## 🤝 Contributing
 
-This project is proprietary software for women's safety. Unauthorized distribution is prohibited.
+Contributions that improve safety outcomes are welcome.
 
----
-
-## 🙏 Acknowledgments
-
-Built with ❤️ for women's safety and empowerment.
-
-Technologies: React Native, Expo, Blockchain, Twilio, Cloudinary
+1. Fork the repositor
